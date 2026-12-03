@@ -1,0 +1,24 @@
+{
+  "app_name": "KalOri",
+  "model_version": "1.0.0",
+  "training_date": null,
+  "architecture": null,
+  "input_shape": [1, 224, 224, 3],
+  "input_dtype": "float32",
+  "preprocessing": {
+    "resize": [224, 224],
+    "normalization": "divide_by_255",
+    "input_range": [0.0, 255.0],
+    "color_space": "RGB",
+    "description": "Rescaling layer is built into the model graph. Pass raw pixel values in [0, 255] as float32. The model internally divides by 255."
+  },
+  "num_classes": 13,
+  "labels_file": "labels.txt",
+  "accuracy_top1": null,
+  "accuracy_top3": null,
+  "tflite_variants": {
+    "dynamic_range": {"file": "food_model.tflite", "size_mb": null},
+    "float16": {"file": "food_model_float16.tflite", "size_mb": null}
+  },
+  "notes": "Template — values populated after training. Trained on Indonesian Food Dataset (Kaggle), 13 classes."
+}

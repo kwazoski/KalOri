@@ -1,0 +1,31 @@
+# Dataset gambar mentah (terlalu besar untuk Git)
+train/
+valid/
+test/
+ml/data/
+*.zip
+
+# Python / ML artifacts
+ml/venv/
+ml/.venv/
+ml/__pycache__/
+ml/outputs/
+*.keras
+*.h5
+
+# Flutter build & generated cache
+kalori/build/
+kalori/.dart_tool/
+kalori/.flutter-plugins
+kalori/.flutter-plugins-dependencies
+kalori/android/.gradle/
+kalori/android/local.properties
+kalori/ios/Pods/
+kalori/ios/.symlinks/
+
+# IDE & OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

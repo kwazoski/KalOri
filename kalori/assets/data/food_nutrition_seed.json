@@ -1,0 +1,249 @@
+[
+  {
+    "model_class_name": "Ayam Goreng",
+    "name": "Ayam Goreng",
+    "category": "Lauk Pauk",
+    "default_portion_g": 100.0,
+    "calories_per_100g": 260.0,
+    "protein_per_100g": 22.0,
+    "carbs_per_100g": 1.5,
+    "fat_per_100g": 18.0,
+    "fiber_per_100g": 0.0,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan ayam goreng bagian dada/paha tanpa tepung tebal. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1 potong kecil)", "grams": 70.0 },
+      { "label": "Sedang (1 potong sedang)", "grams": 100.0 },
+      { "label": "Besar (1 potong besar)", "grams": 140.0 }
+    ]
+  },
+  {
+    "model_class_name": "Burger",
+    "name": "Burger",
+    "category": "Makanan Cepat Saji",
+    "default_portion_g": 150.0,
+    "calories_per_100g": 254.0,
+    "protein_per_100g": 13.0,
+    "carbs_per_100g": 24.0,
+    "fat_per_100g": 11.5,
+    "fiber_per_100g": 1.3,
+    "source": "USDA FoodData Central (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan hamburger daging sapi standar dengan roti bun. Harap verifikasi dengan USDA FoodData Central.",
+    "portions": [
+      { "label": "Kecil (Single / Slider)", "grams": 110.0 },
+      { "label": "Sedang (Reguler)", "grams": 150.0 },
+      { "label": "Besar (Double)", "grams": 230.0 }
+    ]
+  },
+  {
+    "model_class_name": "French Fries",
+    "name": "Kentang Goreng (French Fries)",
+    "category": "Makanan Cepat Saji",
+    "default_portion_g": 110.0,
+    "calories_per_100g": 312.0,
+    "protein_per_100g": 3.4,
+    "carbs_per_100g": 41.4,
+    "fat_per_100g": 14.7,
+    "fiber_per_100g": 3.8,
+    "source": "USDA FoodData Central (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan kentang goreng deep-fried. Harap verifikasi dengan USDA FoodData Central.",
+    "portions": [
+      { "label": "Kecil (Small)", "grams": 75.0 },
+      { "label": "Sedang (Medium)", "grams": 110.0 },
+      { "label": "Besar (Large)", "grams": 155.0 }
+    ]
+  },
+  {
+    "model_class_name": "Gado-Gado",
+    "name": "Gado-Gado",
+    "category": "Sayuran & Lauk",
+    "default_portion_g": 250.0,
+    "calories_per_100g": 132.0,
+    "protein_per_100g": 6.1,
+    "carbs_per_100g": 14.5,
+    "fat_per_100g": 5.8,
+    "fiber_per_100g": 3.0,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan gado-gado dengan sayuran, tahu/tempe, dan bumbu kacang. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1/2 porsi)", "grams": 150.0 },
+      { "label": "Sedang (1 porsi)", "grams": 250.0 },
+      { "label": "Besar (1 porsi + lontong)", "grams": 350.0 }
+    ]
+  },
+  {
+    "model_class_name": "Ikan Goreng",
+    "name": "Ikan Goreng",
+    "category": "Lauk Pauk",
+    "default_portion_g": 100.0,
+    "calories_per_100g": 215.0,
+    "protein_per_100g": 20.5,
+    "carbs_per_100g": 1.0,
+    "fat_per_100g": 14.0,
+    "fiber_per_100g": 0.0,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan ikan goreng umum (nila/kembung/lele). Harap verifikasi jenis ikan spesifik di TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1 ekor kecil)", "grams": 70.0 },
+      { "label": "Sedang (1 ekor sedang)", "grams": 100.0 },
+      { "label": "Besar (1 ekor besar)", "grams": 150.0 }
+    ]
+  },
+  {
+    "model_class_name": "Mie Goreng",
+    "name": "Mie Goreng",
+    "category": "Makanan Pokok",
+    "default_portion_g": 200.0,
+    "calories_per_100g": 185.0,
+    "protein_per_100g": 5.5,
+    "carbs_per_100g": 26.0,
+    "fat_per_100g": 6.5,
+    "fiber_per_100g": 1.5,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan mie goreng siap saji dengan sayuran/telur minimal. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1/2 porsi)", "grams": 120.0 },
+      { "label": "Sedang (1 piring)", "grams": 200.0 },
+      { "label": "Besar (1 piring jumbo)", "grams": 300.0 }
+    ]
+  },
+  {
+    "model_class_name": "Nasi Goreng",
+    "name": "Nasi Goreng",
+    "category": "Makanan Pokok",
+    "default_portion_g": 250.0,
+    "calories_per_100g": 175.0,
+    "protein_per_100g": 5.0,
+    "carbs_per_100g": 24.5,
+    "fat_per_100g": 6.2,
+    "fiber_per_100g": 0.8,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan nasi goreng biasa. Tambahan telur/ayam memengaruhi total kalori. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1/2 porsi)", "grams": 150.0 },
+      { "label": "Sedang (1 piring)", "grams": 250.0 },
+      { "label": "Besar (1 piring spesial)", "grams": 350.0 }
+    ]
+  },
+  {
+    "model_class_name": "Nasi Padang",
+    "name": "Nasi Padang",
+    "category": "Makanan Lengkap",
+    "default_portion_g": 350.0,
+    "calories_per_100g": 190.0,
+    "protein_per_100g": 7.5,
+    "carbs_per_100g": 21.0,
+    "fat_per_100g": 8.5,
+    "fiber_per_100g": 1.5,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan campuran nasi putih, lauk rendang/ayam, sayur nangka, dan kuah santan. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (Nasi sedikit)", "grams": 250.0 },
+      { "label": "Sedang (1 bungkus standar)", "grams": 350.0 },
+      { "label": "Besar (1 porsi makan di tempat)", "grams": 450.0 }
+    ]
+  },
+  {
+    "model_class_name": "Pizza",
+    "name": "Pizza",
+    "category": "Makanan Cepat Saji",
+    "default_portion_g": 120.0,
+    "calories_per_100g": 266.0,
+    "protein_per_100g": 11.4,
+    "carbs_per_100g": 33.3,
+    "fat_per_100g": 9.7,
+    "fiber_per_100g": 2.3,
+    "source": "USDA FoodData Central (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan pizza keju/pepperoni standar (regular crust). Harap verifikasi dengan USDA FoodData Central.",
+    "portions": [
+      { "label": "Kecil (1 slice)", "grams": 100.0 },
+      { "label": "Sedang (1 slice besar / pan)", "grams": 130.0 },
+      { "label": "Besar (2 slices)", "grams": 220.0 }
+    ]
+  },
+  {
+    "model_class_name": "Rawon",
+    "name": "Rawon",
+    "category": "Makanan Berkuah",
+    "default_portion_g": 300.0,
+    "calories_per_100g": 95.0,
+    "protein_per_100g": 6.5,
+    "carbs_per_100g": 3.5,
+    "fat_per_100g": 6.0,
+    "fiber_per_100g": 0.5,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan rawon daging sapi tanpa nasi. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1 mangkuk kecil)", "grams": 200.0 },
+      { "label": "Sedang (1 mangkuk)", "grams": 300.0 },
+      { "label": "Besar (1 mangkuk jumbo)", "grams": 400.0 }
+    ]
+  },
+  {
+    "model_class_name": "Rendang",
+    "name": "Rendang Daging",
+    "category": "Lauk Pauk",
+    "default_portion_g": 80.0,
+    "calories_per_100g": 195.0,
+    "protein_per_100g": 19.5,
+    "carbs_per_100g": 3.0,
+    "fat_per_100g": 11.5,
+    "fiber_per_100g": 0.5,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan rendang daging sapi dengan bumbu santan kental. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1 potong kecil)", "grams": 50.0 },
+      { "label": "Sedang (1 potong standar)", "grams": 80.0 },
+      { "label": "Besar (1 potong besar)", "grams": 120.0 }
+    ]
+  },
+  {
+    "model_class_name": "Sate",
+    "name": "Sate Ayam",
+    "category": "Lauk Pauk",
+    "default_portion_g": 150.0,
+    "calories_per_100g": 210.0,
+    "protein_per_100g": 16.5,
+    "carbs_per_100g": 8.0,
+    "fat_per_100g": 12.5,
+    "fiber_per_100g": 1.0,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan sate ayam dengan bumbu kacang. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (5 tusuk)", "grams": 80.0 },
+      { "label": "Sedang (10 tusuk)", "grams": 150.0 },
+      { "label": "Besar (15 tusuk)", "grams": 225.0 }
+    ]
+  },
+  {
+    "model_class_name": "Soto",
+    "name": "Soto Ayam",
+    "category": "Makanan Berkuah",
+    "default_portion_g": 300.0,
+    "calories_per_100g": 85.0,
+    "protein_per_100g": 5.5,
+    "carbs_per_100g": 6.5,
+    "fat_per_100g": 4.0,
+    "fiber_per_100g": 0.5,
+    "source": "TKPI 2020 (Perkiraan)",
+    "verified": false,
+    "notes": "Nilai perkiraan soto ayam kuah bening/kuning tanpa nasi. Harap verifikasi dengan TKPI 2020.",
+    "portions": [
+      { "label": "Kecil (1 mangkuk kecil)", "grams": 200.0 },
+      { "label": "Sedang (1 mangkuk)", "grams": 300.0 },
+      { "label": "Besar (1 mangkuk besar)", "grams": 400.0 }
+    ]
+  }
+]
