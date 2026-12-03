@@ -1,4 +1,4 @@
-# 🍲 KalOri
+#  KalOri
 
 > **"Kenali makananmu, hitung kalorimu."**
 
@@ -6,7 +6,7 @@
 
 ---
 
-## ✨ Fitur Utama
+##  Fitur Utama
 
 - **Live Camera Food Scanner**: Arahkan kamera ke makanan untuk mendapatkan deteksi jenis makanan, *confidence score*, dan estimasi gizi secara *real-time* di dalam viewfinder (berjalan di background `Isolate` agar UI tetap mulus).
 - **Galeri & Koreksi Manual**: Mendukung pemilihan foto dari galeri, menampilkan Top-3 prediksi AI, serta opsi koreksi manual dan pemilihan porsi (*Kecil / Sedang / Besar*).
@@ -16,7 +16,7 @@
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Komponen | Teknologi |
 |---|---|
@@ -29,7 +29,7 @@
 
 ---
 
-## 📂 Struktur Repositori
+##  Struktur Repositori
 
 ```text
 .
@@ -58,7 +58,7 @@
 
 ---
 
-## 🚀 Cara Menjalankan
+##  Cara Menjalankan
 
 ### 1. Aplikasi Mobile (Flutter)
 Pastikan Flutter SDK sudah terpasang dan emulator / HP Android (USB Debugging aktif) terhubung:
@@ -90,7 +90,7 @@ Dokumentasi lengkap pipeline ML tersedia di [`ml/README.md`](ml/README.md). Seca
 
 ---
 
-## 🗺️ Roadmap Pengembangan
+##  Roadmap Pengembangan
 - [x] **Fase 1**: Pipeline Training & Ekspor TFLite (`ml/`)
 - [x] **Fase 2**: Fondasi Flutter, Tema Material 3, Drift SQLite, & Seed Nutrisi
 - [x] **Fase 3**: Live Camera Scanner, Galeri, & Inferensi TFLite On-Device
