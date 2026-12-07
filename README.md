@@ -8,10 +8,11 @@
 
 ##  Fitur Utama
 
-- **Live Camera Food Scanner**: Arahkan kamera ke makanan untuk mendapatkan deteksi jenis makanan, *confidence score*, dan estimasi gizi secara *real-time* di dalam viewfinder (berjalan di background `Isolate` agar UI tetap mulus).
+- **Live Camera Food Scanner**: Arahkan kamera ke makanan untuk mendapatkan deteksi jenis makanan, *confidence score*, dan estimasi gizi secara *real-time* di dalam viewfinder (berjalan di background `Isolate` agar UI tetap mulus), lengkap dengan pemilih porsi cepat dan tombol **Catat** 1-ketuk.
 - **Galeri & Koreksi Manual**: Mendukung pemilihan foto dari galeri, menampilkan Top-3 prediksi AI, serta opsi koreksi manual dan pemilihan porsi (*Kecil / Sedang / Besar*).
-- **Database Gizi Makanan (13 Kelas)**: Terisi otomatis (*seed*) untuk 13 kelas makanan (*Ayam Goreng, Burger, French Fries, Gado-Gado, Ikan Goreng, Mie Goreng, Nasi Goreng, Nasi Padang, Pizza, Rawon, Rendang, Sate, Soto*) dengan referensi TKPI 2020 / USDA FoodData Central.
-- **Jurnal Makan Harian**: Ringkasan progres kalori harian beserta total protein, karbohidrat, dan lemak yang tersimpan lokal di SQLite (Drift).
+- **Database Gizi Makanan (13 Kelas)**: Terisi otomatis (*seed*) untuk 13 kelas makanan (*Ayam Goreng, Burger, French Fries, Gado-Gado, Ikan Goreng, Mie Goreng, Nasi Goreng, Nasi Padang, Pizza, Rawon, Rendang, Sate, Soto*) dengan pencarian, filter kategori, dan referensi TKPI 2020 / USDA FoodData Central.
+- **Jurnal Makan Harian (CRUD Lengkap)**: Navigasi tanggal, *Hero Calorie Ring*, pengelompokan per waktu makan (*Sarapan, Makan Siang, Makan Malam, Camilan*), tambah manual, edit porsi, serta hapus dengan opsi *Undo*.
+- **Statistik & Grafik (`fl_chart`)**: Grafik batang tren kalori harian (7 hari & 30 hari) dibandingkan garis target harian, grafik donat proporsi makronutrien, serta statistik akurasi scan AI lokal.
 - **Profil & Kalkulator Target Kalori**: Perhitungan kebutuhan kalori harian otomatis menggunakan rumus Mifflin-St Jeor berdasarkan usia, berat badan, tinggi badan, jenis kelamin, level aktivitas, dan tujuan.
 
 ---
@@ -94,5 +95,4 @@ Dokumentasi lengkap pipeline ML tersedia di [`ml/README.md`](ml/README.md). Seca
 - [x] **Fase 1**: Pipeline Training & Ekspor TFLite (`ml/`)
 - [x] **Fase 2**: Fondasi Flutter, Tema Material 3, Drift SQLite, & Seed Nutrisi
 - [x] **Fase 3**: Live Camera Scanner, Galeri, & Inferensi TFLite On-Device
-- [ ] **Fase 4**: CRUD Jurnal Makan Lengkap & Grafik Statistik (`fl_chart`)
-- [ ] **Fase 5**: Integrasi Firebase (Auth, Firestore, Storage) & Panel Admin
+- [x] **Fase 4**: CRUD Jurnal Makan Lengkap & Grafik Statistik (`fl_chart`)
