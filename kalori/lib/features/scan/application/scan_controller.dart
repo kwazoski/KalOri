@@ -19,6 +19,8 @@ class ScanState {
     this.liveScanEnabled = true,
     this.liveResult,
     this.liveFood,
+    this.livePortions = const [],
+    this.livePortionGrams = 100.0,
     this.result,
     this.selectedFood,
     this.selectedGrams = 100.0,
@@ -26,16 +28,25 @@ class ScanState {
     this.errorMessage,
   });
 
+  static const double liveConfidenceThreshold = 0.45;
+
   final String? imagePath;
   final bool isProcessing;
   final bool liveScanEnabled;
   final ClassificationResult? liveResult;
   final Food? liveFood;
+  final List<PortionSize> livePortions;
+  final double livePortionGrams;
   final ClassificationResult? result;
   final Food? selectedFood;
   final double selectedGrams;
   final MealTime selectedMealTime;
   final String? errorMessage;
+
+  bool get hasConfidentLiveMatch =>
+      liveResult != null &&
+      liveResult!.best.confidence >= liveConfidenceThreshold &&
+      liveFood != null;
 
   ScanState copyWith({
     String? imagePath,
@@ -44,6 +55,8 @@ class ScanState {
     bool? liveScanEnabled,
     ClassificationResult? liveResult,
     Food? liveFood,
+    List<PortionSize>? livePortions,
+    double? livePortionGrams,
     ClassificationResult? result,
     bool clearResult = false,
     Food? selectedFood,
@@ -58,6 +71,8 @@ class ScanState {
       liveScanEnabled: liveScanEnabled ?? this.liveScanEnabled,
       liveResult: liveResult ?? this.liveResult,
       liveFood: liveFood ?? this.liveFood,
+      livePortions: livePortions ?? this.livePortions,
+      livePortionGrams: livePortionGrams ?? this.livePortionGrams,
       result: clearResult ? null : (result ?? this.result),
       selectedFood: selectedFood ?? this.selectedFood,
       selectedGrams: selectedGrams ?? this.selectedGrams,
@@ -91,13 +106,18 @@ class ScanController extends StateNotifier<ScanState> {
 
   bool _isFrameBusy = false;
   DateTime _lastFrameTime = DateTime.fromMillisecondsSinceEpoch(0);
-  static const Duration _liveThrottle = Duration(milliseconds: 1200);
+  static const Duration _liveThrottle = Duration(milliseconds: 900);
+  final List<List<double>> _probHistory = [];
 
   void toggleLiveScan() {
     state = state.copyWith(liveScanEnabled: !state.liveScanEnabled);
   }
 
-  /// Processes a live camera stream frame with throttling to prevent jank.
+  void selectLiveGrams(double grams) {
+    state = state.copyWith(livePortionGrams: grams);
+  }
+
+  /// Processes a live camera stream frame with 3-frame probability smoothing.
   Future<void> processLiveFrame(
     CameraImage image,
     int sensorOrientation,
@@ -126,23 +146,69 @@ class ScanController extends StateNotifier<ScanState> {
         bytesPerPixel: image.planes.map((p) => p.bytesPerPixel).toList(),
       );
 
-      final result = await _classifier.classifyCameraFrame(frame);
+      final rawResult = await _classifier.classifyCameraFrame(frame);
       if (!mounted || state.imagePath != null) return;
 
-      final matchedFood = await (_db.select(_db.foods)
-            ..where((t) => t.modelClassName.equals(result.best.label)))
-          .getSingleOrNull();
+      // Smooth probabilities across last 3 frames
+      ClassificationResult smoothedResult = rawResult;
+      if (rawResult.allProbabilities.isNotEmpty) {
+        _probHistory.add(rawResult.allProbabilities);
+        if (_probHistory.length > 3) _probHistory.removeAt(0);
+        final avgProbs = averageProbabilities(_probHistory);
+        final labels = await _classifier.getLabels();
+        smoothedResult = ClassificationResult(
+          topPredictions: extractTopKPredictions(avgProbs, labels, k: 3),
+          inferenceMs: rawResult.inferenceMs,
+          allProbabilities: avgProbs,
+        );
+      }
+
+      final bestLabel = smoothedResult.best.label;
+      final foodChanged = state.liveFood?.modelClassName != bestLabel;
+
+      Food? matchedFood = state.liveFood;
+      List<PortionSize> portions = state.livePortions;
+      double portionGrams = state.livePortionGrams;
+
+      if (foodChanged || matchedFood == null) {
+        matchedFood = await (_db.select(_db.foods)
+              ..where((t) => t.modelClassName.equals(bestLabel)))
+            .getSingleOrNull();
+        if (matchedFood != null) {
+          portions = await (_db.select(_db.portionSizes)
+                ..where((t) => t.foodId.equals(matchedFood!.id)))
+              .get();
+          portionGrams = matchedFood.defaultPortionG;
+        }
+      }
 
       if (!mounted) return;
       state = state.copyWith(
-        liveResult: result,
+        liveResult: smoothedResult,
         liveFood: matchedFood,
+        livePortions: portions,
+        livePortionGrams: portionGrams,
       );
     } catch (_) {
       // Ignore transient frame errors during live stream
     } finally {
       _isFrameBusy = false;
     }
+  }
+
+  /// 1-tap save directly from the live CV Nutrition HUD.
+  Future<bool> saveLiveToJournal() async {
+    final food = state.liveFood;
+    final result = state.liveResult;
+    if (food == null || result == null) return false;
+
+    return _persistEntry(
+      food: food,
+      result: result,
+      grams: state.livePortionGrams,
+      mealTime: state.selectedMealTime,
+      photoPath: null,
+    );
   }
 
   /// Captures a high-resolution photo from the live [CameraController] and classifies it.
@@ -223,8 +289,24 @@ class ScanController extends StateNotifier<ScanState> {
     final result = state.result;
     if (food == null || result == null) return false;
 
+    return _persistEntry(
+      food: food,
+      result: result,
+      grams: state.selectedGrams,
+      mealTime: state.selectedMealTime,
+      photoPath: state.imagePath,
+    );
+  }
+
+  Future<bool> _persistEntry({
+    required Food food,
+    required ClassificationResult result,
+    required double grams,
+    required MealTime mealTime,
+    required String? photoPath,
+  }) async {
     final nutrition = CalorieCalculator.computeForPortion(
-      portionGrams: state.selectedGrams,
+      portionGrams: grams,
       caloriesPer100g: food.caloriesPer100g,
       proteinPer100g: food.proteinPer100g,
       carbsPer100g: food.carbsPer100g,
@@ -240,14 +322,14 @@ class ScanController extends StateNotifier<ScanState> {
       await _db.into(_db.journalEntries).insert(
             JournalEntriesCompanion.insert(
               date: todayStr,
-              mealTime: state.selectedMealTime.label,
+              mealTime: mealTime.label,
               foodId: food.id,
-              portionGrams: state.selectedGrams,
+              portionGrams: grams,
               calories: nutrition.calories,
               protein: nutrition.protein,
               carbs: nutrition.carbs,
               fat: nutrition.fat,
-              photoPath: Value(state.imagePath),
+              photoPath: Value(photoPath),
               confidence: Value(result.best.confidence),
               wasManuallyCorrected: Value(wasCorrected),
               initialPrediction: Value(initialLabel),
@@ -272,6 +354,7 @@ class ScanController extends StateNotifier<ScanState> {
   }
 
   void reset() {
+    _probHistory.clear();
     state = state.copyWith(
       clearImagePath: true,
       clearResult: true,

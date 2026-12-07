@@ -350,10 +350,10 @@ def train_pipeline(arch: str, data_dir: pathlib.Path, epochs_s1: int = 30, epoch
 
 def main():
     parser = argparse.ArgumentParser(description="KalOri Model Training Pipeline")
-    parser.add_argument("--arch", choices=["mobilenet_small", "mobilenet", "efficientnet", "both"], default="mobilenet_small", help="Model architecture")
+    parser.add_argument("--arch", choices=["mobilenet_small", "mobilenet", "efficientnet", "both"], default="mobilenet", help="Model architecture")
     parser.add_argument("--data-dir", default=str(DEFAULT_DATA_DIR), help="Dataset root directory")
-    parser.add_argument("--epochs-stage1", type=int, default=8, help="Stage 1 max epochs")
-    parser.add_argument("--epochs-stage2", type=int, default=0, help="Stage 2 max epochs (0 to skip fine-tuning)")
+    parser.add_argument("--epochs-stage1", type=int, default=20, help="Stage 1 max epochs")
+    parser.add_argument("--epochs-stage2", type=int, default=30, help="Stage 2 max epochs (0 to skip fine-tuning)")
     args = parser.parse_args()
 
     data_dir = pathlib.Path(args.data_dir)

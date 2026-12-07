@@ -29,10 +29,12 @@ class ClassificationResult {
   const ClassificationResult({
     required this.topPredictions,
     required this.inferenceMs,
+    this.allProbabilities = const [],
   });
 
   final List<PredictionItem> topPredictions;
   final int inferenceMs;
+  final List<double> allProbabilities;
 
   PredictionItem get best => topPredictions.first;
 }
@@ -75,6 +77,21 @@ List<PredictionItem> extractTopKPredictions(
   return indexed.take(k).toList();
 }
 
+/// Averages probability vectors across recent frames to stabilize live predictions.
+List<double> averageProbabilities(List<List<double>> history) {
+  if (history.isEmpty) return const [];
+  final len = history.first.length;
+  final sums = List<double>.filled(len, 0.0);
+  for (final vec in history) {
+    final n = vec.length < len ? vec.length : len;
+    for (var i = 0; i < n; i++) {
+      sums[i] += vec[i];
+    }
+  }
+  final count = history.length.toDouble();
+  return sums.map((s) => s / count).toList();
+}
+
 /// Converts a YUV420 or BGRA8888 [CameraFrameData] into a center-cropped,
 /// orientation-corrected 224x224 RGB [Float32List] in [0.0, 255.0].
 Float32List convertCameraFrameToRgbFloat32(
@@ -85,7 +102,6 @@ Float32List convertCameraFrameToRgbFloat32(
   final srcW = frame.width;
   final srcH = frame.height;
 
-  // Center-crop to square on the shorter side
   final cropSize = srcW < srcH ? srcW : srcH;
   final cropX0 = (srcW - cropSize) ~/ 2;
   final cropY0 = (srcH - cropSize) ~/ 2;
@@ -93,7 +109,6 @@ Float32List convertCameraFrameToRgbFloat32(
   var outIdx = 0;
   for (var dy = 0; dy < targetSize; dy++) {
     for (var dx = 0; dx < targetSize; dx++) {
-      // Rotate normalized destination coordinates to match sensor orientation
       late final int uNorm;
       late final int vNorm;
       switch (frame.sensorOrientation) {
@@ -111,12 +126,13 @@ Float32List convertCameraFrameToRgbFloat32(
           vNorm = dy;
       }
 
-      final sx = cropX0 + (uNorm * cropSize) ~/ targetSize;
-      final sy = cropY0 + (vNorm * cropSize) ~/ targetSize;
+      final sx = (cropX0 + (uNorm * cropSize) ~/ targetSize).clamp(0, srcW - 1);
+      final sy = (cropY0 + (vNorm * cropSize) ~/ targetSize).clamp(0, srcH - 1);
 
       if (frame.isBgra8888) {
-        final offset = sy * frame.bytesPerRow[0] + sx * 4;
         final plane = frame.planes[0];
+        final offset = (sy * frame.bytesPerRow[0] + sx * 4)
+            .clamp(0, plane.length - 4);
         buffer[outIdx++] = plane[offset + 2].toDouble(); // R
         buffer[outIdx++] = plane[offset + 1].toDouble(); // G
         buffer[outIdx++] = plane[offset].toDouble(); // B
@@ -128,10 +144,14 @@ Float32List convertCameraFrameToRgbFloat32(
         final uvStride = frame.bytesPerRow[1];
         final uvPixelStride = frame.bytesPerPixel[1] ?? 1;
 
-        final yVal = yPlane[sy * yStride + sx];
-        final uvIndex = (sy >> 1) * uvStride + (sx >> 1) * uvPixelStride;
+        final yIndex = (sy * yStride + sx).clamp(0, yPlane.length - 1);
+        final uvIndex = ((sy >> 1) * uvStride + (sx >> 1) * uvPixelStride)
+            .clamp(0, uPlane.length - 1);
+        final vIndex = uvIndex.clamp(0, vPlane.length - 1);
+
+        final yVal = yPlane[yIndex];
         final uVal = uPlane[uvIndex] - 128;
-        final vVal = vPlane[uvIndex] - 128;
+        final vVal = vPlane[vIndex] - 128;
 
         final r = (yVal + ((1436 * vVal) >> 10)).clamp(0, 255);
         final g =
@@ -167,6 +187,12 @@ class FoodClassifierService {
           .where((e) => e.isNotEmpty)
           .toList();
     }
+  }
+
+  /// Returns cached labels after ensuring assets are loaded.
+  Future<List<String>> getLabels() async {
+    await _ensureAssetsLoaded();
+    return _cachedLabels!;
   }
 
   /// Classifies an image file at [imagePath] inside a background Isolate.
@@ -264,6 +290,7 @@ class FoodClassifierService {
       return ClassificationResult(
         topPredictions: top3,
         inferenceMs: stopwatch.elapsedMilliseconds,
+        allProbabilities: probs,
       );
     } finally {
       interpreter.close();

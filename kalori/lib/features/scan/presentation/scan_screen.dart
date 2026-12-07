@@ -58,7 +58,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
         if (mounted) {
-          setState(() => _cameraError = 'Kamera tidak tersedia di perangkat ini.');
+          setState(
+            () => _cameraError = 'Kamera tidak tersedia di perangkat ini.',
+          );
         }
         return;
       }
@@ -73,6 +75,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
         backCam,
         ResolutionPreset.medium,
         enableAudio: false,
+        imageFormatGroup: Platform.isAndroid
+            ? ImageFormatGroup.yuv420
+            : ImageFormatGroup.bgra8888,
       );
 
       await ctrl.initialize();
@@ -147,6 +152,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
       );
     }
 
+    final detected = scanState.hasConfidentLiveMatch;
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -166,17 +173,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
               child: CircularProgressIndicator(color: Colors.white),
             ),
 
-          // Center Framing Box
+          // Dynamic Center Framing Box (Green when food detected)
           if (_cameraReady)
             Center(
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
                 width: 240,
                 height: 240,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.75),
-                    width: 2.5,
+                    color: detected
+                        ? const Color(0xFF4ADE80)
+                        : Colors.white.withValues(alpha: 0.7),
+                    width: detected ? 3.5 : 2.0,
                   ),
                 ),
               ),
@@ -186,34 +196,57 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton.filledTonal(
-                    onPressed: _toggleFlash,
-                    icon: Icon(_flashOn ? Icons.flash_on : Icons.flash_off),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton.filledTonal(
+                        onPressed: _toggleFlash,
+                        icon: Icon(_flashOn ? Icons.flash_on : Icons.flash_off),
+                      ),
+                      FilterChip(
+                        selected: scanState.liveScanEnabled,
+                        onSelected: (_) => controller.toggleLiveScan(),
+                        avatar: Icon(
+                          scanState.liveScanEnabled
+                              ? Icons.sensors
+                              : Icons.sensors_off,
+                          size: 18,
+                        ),
+                        label: Text(
+                          scanState.liveScanEnabled
+                              ? 'Live CV ON'
+                              : 'Live CV OFF',
+                        ),
+                      ),
+                    ],
                   ),
-                  FilterChip(
-                    selected: scanState.liveScanEnabled,
-                    onSelected: (_) => controller.toggleLiveScan(),
-                    avatar: Icon(
-                      scanState.liveScanEnabled
-                          ? Icons.sensors
-                          : Icons.sensors_off,
-                      size: 18,
+                  if (_cameraReady && scanState.liveScanEnabled && !detected)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'Arahkan kamera ke makanan...',
+                          style: TextStyle(color: Colors.white, fontSize: 13),
+                        ),
+                      ),
                     ),
-                    label: Text(
-                      scanState.liveScanEnabled
-                          ? 'Live Scan ON'
-                          : 'Live Scan OFF',
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
 
-          // Bottom Live Nutrition Overlay + Action Buttons
+          // Bottom Live Nutrition HUD + Action Buttons
           Positioned(
             left: 16,
             right: 16,
@@ -221,9 +254,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (scanState.liveScanEnabled && scanState.liveResult != null)
-                  _LivePredictionOverlay(scanState: scanState),
-                const SizedBox(height: 16),
+                if (scanState.liveScanEnabled && detected)
+                  _LiveNutritionHud(
+                    scanState: scanState,
+                    controller: controller,
+                  ),
+                const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -271,90 +307,208 @@ class _ScanScreenState extends ConsumerState<ScanScreen>
   }
 }
 
-class _LivePredictionOverlay extends StatelessWidget {
-  const _LivePredictionOverlay({required this.scanState});
+class _LiveNutritionHud extends StatelessWidget {
+  const _LiveNutritionHud({
+    required this.scanState,
+    required this.controller,
+  });
 
   final ScanState scanState;
+  final ScanController controller;
 
   @override
   Widget build(BuildContext context) {
     final result = scanState.liveResult!;
     final best = result.best;
-    final food = scanState.liveFood;
+    final food = scanState.liveFood!;
     final pct = (best.confidence * 100).toStringAsFixed(0);
+    final grams = scanState.livePortionGrams;
 
-    final nutrition = food != null
-        ? CalorieCalculator.computeForPortion(
-            portionGrams: food.defaultPortionG,
-            caloriesPer100g: food.caloriesPer100g,
-            proteinPer100g: food.proteinPer100g,
-            carbsPer100g: food.carbsPer100g,
-            fatPer100g: food.fatPer100g,
-          )
-        : null;
+    final nutrition = CalorieCalculator.computeForPortion(
+      portionGrams: grams,
+      caloriesPer100g: food.caloriesPer100g,
+      proteinPer100g: food.proteinPer100g,
+      carbsPer100g: food.carbsPer100g,
+      fatPer100g: food.fatPer100g,
+      fiberPer100g: food.fiberPer100g,
+    );
 
     return Card(
-      color: Colors.black.withValues(alpha: 0.78),
+      color: Colors.black.withValues(alpha: 0.84),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppTheme.primaryGreen.withValues(alpha: 0.8)),
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFF4ADE80), width: 1.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header: Food name, Confidence, Calories
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Text(
-                    food?.name ?? best.label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        food.name,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Akurasi AI $pct% • ${grams.toStringAsFixed(0)}g',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryGreen,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Text(
-                    '$pct% • ${result.inferenceMs}ms',
+                    '${nutrition.calories.toStringAsFixed(0)} kkal',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 12,
+                      fontSize: 15,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ],
             ),
-            if (nutrition != null && food != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Perkiraan 1 porsi (${food.defaultPortionG.toStringAsFixed(0)}g): '
-                '${nutrition.calories.toStringAsFixed(0)} kkal',
-                style: const TextStyle(
-                  color: Color(0xFF4ADE80),
-                  fontWeight: FontWeight.w600,
+            const SizedBox(height: 10),
+
+            // 4 Macro Pills (Protein, Carbs, Fat, Fiber)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _HudMacroPill(
+                  'Protein',
+                  '${nutrition.protein.toStringAsFixed(1)}g',
+                  const Color(0xFF60A5FA),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Protein ${nutrition.protein.toStringAsFixed(1)}g  •  '
-                'Karbo ${nutrition.carbs.toStringAsFixed(1)}g  •  '
-                'Lemak ${nutrition.fat.toStringAsFixed(1)}g',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                _HudMacroPill(
+                  'Karbo',
+                  '${nutrition.carbs.toStringAsFixed(1)}g',
+                  const Color(0xFFFBBF24),
+                ),
+                _HudMacroPill(
+                  'Lemak',
+                  '${nutrition.fat.toStringAsFixed(1)}g',
+                  const Color(0xFFF87171),
+                ),
+                _HudMacroPill(
+                  'Serat',
+                  '${nutrition.fiber.toStringAsFixed(1)}g',
+                  const Color(0xFF34D399),
+                ),
+              ],
+            ),
+
+            // Quick Portion Switcher + 1-Tap Save
+            if (scanState.livePortions.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: scanState.livePortions.map((p) {
+                          final shortLabel = p.label.split(' ').first;
+                          final selected = grams == p.grams;
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              visualDensity: VisualDensity.compact,
+                              label: Text(
+                                '$shortLabel (${p.grams.toStringAsFixed(0)}g)',
+                                style: const TextStyle(fontSize: 11),
+                              ),
+                              selected: selected,
+                              onSelected: (_) =>
+                                  controller.selectLiveGrams(p.grams),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    onPressed: () async {
+                      final ok = await controller.saveLiveToJournal();
+                      if (ok && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${food.name} (${nutrition.calories.toStringAsFixed(0)} kkal) dicatat!',
+                            ),
+                          ),
+                        );
+                        context.go('/journal');
+                      }
+                    },
+                    icon: const Icon(Icons.add_task, size: 16),
+                    label: const Text('Catat', style: TextStyle(fontSize: 12)),
+                  ),
+                ],
               ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _HudMacroPill extends StatelessWidget {
+  const _HudMacroPill(this.label, this.value, this.color);
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white70, fontSize: 10),
+          ),
+        ],
       ),
     );
   }

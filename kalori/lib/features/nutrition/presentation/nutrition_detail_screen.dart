@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/calorie_calculator.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../data/datasource/local/app_database.dart';
 import '../../../data/repositories/database_providers.dart';
+import '../../journal/application/journal_controller.dart';
 
 class NutritionDetailScreen extends ConsumerStatefulWidget {
   const NutritionDetailScreen({super.key, required this.foodId});
@@ -137,6 +140,30 @@ class _NutritionDetailScreenState extends ConsumerState<NutritionDetailScreen> {
                     ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: () async {
+                  final selectedDate = ref.read(selectedJournalDateProvider);
+                  await ref.read(journalControllerProvider).addEntry(
+                        date: selectedDate,
+                        mealTime: MealTime.lunch,
+                        food: food,
+                        portionGrams: grams,
+                      );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          '${food.name} (${grams.toStringAsFixed(0)}g) dicatat ke Jurnal!',
+                        ),
+                      ),
+                    );
+                    context.go('/journal');
+                  }
+                },
+                icon: const Icon(Icons.add_task),
+                label: const Text('Catat ke Jurnal'),
               ),
             ],
           );
