@@ -1,8 +1,9 @@
 {
   "app_name": "KalOri",
-  "model_version": "1.0.0",
-  "training_date": "2026-12-02",
-  "architecture": "MobileNetV3Small",
+  "model_version": "2.0.0",
+  "training_date": "2026-12-11",
+  "architecture": "MobileNetV3Large",
+  "quantization": "float16",
   "input_shape": [
     1,
     224,
@@ -15,23 +16,25 @@
       224,
       224
     ],
-    "normalization": "divide_by_255",
+    "crop_to_aspect_ratio": true,
+    "exif_orientation_baked": true,
+    "normalization": "built_in_model_graph",
     "input_range": [
       0.0,
       255.0
     ],
     "color_space": "RGB",
-    "description": "Raw pixel values in [0, 255] as float32. Model internally divides by 255."
+    "description": "Bake EXIF orientation, center-crop square, resize 224x224, pass raw RGB [0, 255] float32."
   },
   "num_classes": 13,
   "labels_file": "labels.txt",
-  "accuracy_top1": 0.8846,
-  "accuracy_top3": 0.9769,
+  "accuracy_top1": 0.9508,
+  "accuracy_top3": 0.9954,
   "tflite_variants": {
-    "dynamic_range": {
+    "float16": {
       "file": "food_model.tflite",
-      "size_mb": 1.15
+      "size_mb": 6.24
     }
   },
-  "notes": "Trained on Indonesian Food Dataset (Kaggle), 13 classes"
+  "notes": "Trained on Indonesian Food Dataset (13 classes) with 2-stage CosineDecay fine-tuning."
 }

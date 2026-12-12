@@ -1,24 +1,40 @@
 {
   "app_name": "KalOri",
-  "model_version": "1.0.0",
-  "training_date": null,
-  "architecture": null,
-  "input_shape": [1, 224, 224, 3],
+  "model_version": "2.0.0",
+  "training_date": "2026-12-11",
+  "architecture": "MobileNetV3Large",
+  "quantization": "float16",
+  "input_shape": [
+    1,
+    224,
+    224,
+    3
+  ],
   "input_dtype": "float32",
   "preprocessing": {
-    "resize": [224, 224],
-    "normalization": "divide_by_255",
-    "input_range": [0.0, 255.0],
+    "resize": [
+      224,
+      224
+    ],
+    "crop_to_aspect_ratio": true,
+    "exif_orientation_baked": true,
+    "normalization": "built_in_model_graph",
+    "input_range": [
+      0.0,
+      255.0
+    ],
     "color_space": "RGB",
-    "description": "Rescaling layer is built into the model graph. Pass raw pixel values in [0, 255] as float32. The model internally divides by 255."
+    "description": "Bake EXIF orientation, center-crop square, resize 224x224, pass raw RGB [0, 255] float32."
   },
   "num_classes": 13,
   "labels_file": "labels.txt",
-  "accuracy_top1": null,
-  "accuracy_top3": null,
+  "accuracy_top1": 0.9508,
+  "accuracy_top3": 0.9954,
   "tflite_variants": {
-    "dynamic_range": {"file": "food_model.tflite", "size_mb": null},
-    "float16": {"file": "food_model_float16.tflite", "size_mb": null}
+    "float16": {
+      "file": "food_model.tflite",
+      "size_mb": 6.24
+    }
   },
-  "notes": "Template — values populated after training. Trained on Indonesian Food Dataset (Kaggle), 13 classes."
+  "notes": "Trained on Indonesian Food Dataset (13 classes) with 2-stage CosineDecay fine-tuning."
 }

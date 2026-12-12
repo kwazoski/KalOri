@@ -33,22 +33,31 @@ IMG_SIZE = 224
 BATCH_SIZE = 32
 
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
-DATA_DIR = pathlib.Path(
-    os.environ.get("KALORI_DATA_DIR", str(SCRIPT_DIR / "data" / "dataset_gambar"))
+PROJECT_ROOT = SCRIPT_DIR.parent
+_DEFAULT_CANDIDATES = [
+    SCRIPT_DIR / "data" / "dataset_gambar",
+    PROJECT_ROOT,
+    PROJECT_ROOT / "dataset_gambar",
+]
+_DETECTED_DATA_DIR = next(
+    (c for c in _DEFAULT_CANDIDATES if (c / "test").exists()),
+    SCRIPT_DIR / "data" / "dataset_gambar",
 )
+DATA_DIR = pathlib.Path(os.environ.get("KALORI_DATA_DIR", str(_DETECTED_DATA_DIR)))
 TEST_DIR = DATA_DIR / "test"
 REPORT_DIR = SCRIPT_DIR / "outputs" / "reports"
 
 
 # ─── Data Loading ───────────────────────────────────────────────────────────
 def load_test_dataset(test_dir: pathlib.Path):
-    """Load test images. Returns (tf.data.Dataset, class_names)."""
+    """Load center-cropped test images. Returns (tf.data.Dataset, class_names)."""
     ds = tf.keras.utils.image_dataset_from_directory(
         str(test_dir),
         image_size=(IMG_SIZE, IMG_SIZE),
         batch_size=BATCH_SIZE,
         label_mode="int",
         shuffle=False,
+        crop_to_aspect_ratio=True,
     )
     return ds, ds.class_names
 

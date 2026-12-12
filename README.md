@@ -92,7 +92,8 @@ Dokumentasi lengkap pipeline ML tersedia di [`ml/README.md`](ml/README.md). Seca
 ---
 
 ##  Roadmap Pengembangan
-- [x] **Fase 1**: Pipeline Training & Ekspor TFLite (`ml/`)
+- [x] **Fase 1**: Pipeline Training & Ekspor TFLite (`ml/`) — `MobileNetV3Large` Float16 (Top-1 **95,08%**, Top-3 **99,54%**)
 - [x] **Fase 2**: Fondasi Flutter, Tema Material 3, Drift SQLite, & Seed Nutrisi
 - [x] **Fase 3**: Live Camera Scanner, Galeri, & Inferensi TFLite On-Device
 - [x] **Fase 4**: CRUD Jurnal Makan Lengkap & Grafik Statistik (`fl_chart`)
+- [x] **Fase 5**: Backend Firebase (Auth, Cloud Firestore, Storage, Security Rules), Abstraksi Offline-First, & Panel Admin

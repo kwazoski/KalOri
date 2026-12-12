@@ -154,11 +154,9 @@ Agar prediksi di Flutter (`tflite_flutter`) identik dengan saat training:
 
 ---
 
-## 📋 6. Tabel Perbandingan Model (Hasil Benchmark)
+## 📋 6. Tabel Perbandingan Model (Hasil Benchmark Test Set — 650 Gambar)
 
-> *Catatan: Angka akurasi di bawah ini adalah template laporan resmi. Nilai aktual diisi setelah Anda menjalankan training di environment ber-GPU/Colab.*
-
-| Arsitektur | Top-1 Accuracy | Top-3 Accuracy | Ukuran File (.tflite) | Rata-rata Latensi Inferensi | Status Rekomendasi |
+| Arsitektur | Strategi Training & Kuantisasi | Top-1 Accuracy | Top-3 Accuracy | Ukuran File (.tflite) | Status |
 |---|---|---|---|---|---|
-| **MobileNetV3-Large** | *(isi setelah training)* | *(isi setelah training)* | ~8 - 11 MB | ~15 - 30 ms | Kandidat Utama |
-| **EfficientNetB0** | *(isi setelah training)* | *(isi setelah training)* | ~10 - 15 MB | ~30 - 55 ms | Kandidat Pembanding |
+| **MobileNetV3-Large (v2.0)** | 2-Stage Fine-Tuning (45% backbone, `CosineDecay`) + **Float16** | **95.08%** | **99.54%** | **6.24 MB** | **Model Produksi Aktif** |
+| **MobileNetV3-Small (v1.0)** | 1-Stage Head-Only (8 epoch) + Dynamic Range INT8 | 88.46% | 97.69% | 1.15 MB | Baseline Awal |

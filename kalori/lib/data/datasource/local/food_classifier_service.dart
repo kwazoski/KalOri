@@ -92,6 +92,38 @@ List<double> averageProbabilities(List<List<double>> history) {
   return sums.map((s) => s / count).toList();
 }
 
+/// Decodes an encoded image (JPEG/PNG), bakes EXIF orientation so phone camera
+/// photos are upright, center-crops to a 1:1 square (matching Keras
+/// `crop_to_aspect_ratio=True`), and converts to RGB [Float32List] in [0, 255].
+Float32List preprocessEncodedImageToRgbFloat32(
+  Uint8List imageBytes, {
+  int targetSize = FoodClassifierService.inputSize,
+}) {
+  final decoded = img.decodeImage(imageBytes);
+  if (decoded == null) {
+    throw const FormatException('Gagal membaca file gambar.');
+  }
+
+  final upright = img.bakeOrientation(decoded);
+  final cropped = img.copyResizeCropSquare(
+    upright,
+    size: targetSize,
+    interpolation: img.Interpolation.linear,
+  );
+
+  final inputBuffer = Float32List(1 * targetSize * targetSize * 3);
+  var offset = 0;
+  for (var y = 0; y < targetSize; y++) {
+    for (var x = 0; x < targetSize; x++) {
+      final pixel = cropped.getPixel(x, y);
+      inputBuffer[offset++] = pixel.r.toDouble();
+      inputBuffer[offset++] = pixel.g.toDouble();
+      inputBuffer[offset++] = pixel.b.toDouble();
+    }
+  }
+  return inputBuffer;
+}
+
 /// Converts a YUV420 or BGRA8888 [CameraFrameData] into a center-cropped,
 /// orientation-corrected 224x224 RGB [Float32List] in [0.0, 255.0].
 Float32List convertCameraFrameToRgbFloat32(
@@ -234,30 +266,7 @@ class FoodClassifierService {
     required List<String> labels,
   }) {
     final stopwatch = Stopwatch()..start();
-
-    final decoded = img.decodeImage(imageBytes);
-    if (decoded == null) {
-      throw const FormatException('Gagal membaca file gambar.');
-    }
-
-    final resized = img.copyResize(
-      decoded,
-      width: inputSize,
-      height: inputSize,
-      interpolation: img.Interpolation.linear,
-    );
-
-    final inputBuffer = Float32List(1 * inputSize * inputSize * 3);
-    var offset = 0;
-    for (var y = 0; y < inputSize; y++) {
-      for (var x = 0; x < inputSize; x++) {
-        final pixel = resized.getPixel(x, y);
-        inputBuffer[offset++] = pixel.r.toDouble();
-        inputBuffer[offset++] = pixel.g.toDouble();
-        inputBuffer[offset++] = pixel.b.toDouble();
-      }
-    }
-
+    final inputBuffer = preprocessEncodedImageToRgbFloat32(imageBytes);
     return _invokeTflite(modelBytes, inputBuffer, labels, stopwatch);
   }
 
